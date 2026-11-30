@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Follow Back</string>
+    <string name="title_activity_main">Follow Back</string>
+    <string name="package_name">com.mrioikko.followback</string>
+    <string name="custom_url_scheme">com.mrioikko.followback</string>
+</resources>

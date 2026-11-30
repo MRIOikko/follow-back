@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -32,8 +33,72 @@ jobs:
             dist/*.exe
             dist/*.dmg
 
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: node mobile/build.js && npx cap sync android
+      - name: Build APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          mkdir -p dist
+          cd android
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            ANDROID_KEYSTORE="$RUNNER_TEMP/release.jks" ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk "../dist/Follow-Back-$version.apk"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret, building a debug APK"
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "../dist/Follow-Back-$version.apk"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-android
+          path: dist/*.apk
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node mobile/build.js && npx cap sync ios
+      # Unsigned build: install it with AltStore or Sideloadly, which sign it with your Apple ID.
+      - name: Build unsigned IPA
+        run: |
+          version=$(node -p "require('./package.json').version")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload dist
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr "dist/Follow-Back-$version.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-ios
+          path: dist/*.ipa
+
   release:
-    needs: build
+    if: github.event_name != 'pull_request'
+    needs: [build, android, ios]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,3 +115,5 @@ jobs:
           files: |
             out/*.exe
             out/*.dmg
+            out/*.apk
+            out/*.ipa

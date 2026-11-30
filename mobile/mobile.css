@@ -1,0 +1,5 @@
+/* Phone-only additions on top of ../renderer/style.css: keep content clear of the status bar and notch. */
+main {
+  padding-top: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+  padding-bottom: calc(32px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}

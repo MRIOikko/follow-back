@@ -4,4 +4,4 @@ function notFollowingBack(followers, following) {
   return following.filter((u) => !ids.has(String(u.pk)));
 }
 
-module.exports = { notFollowingBack };
+if (typeof module !== 'undefined') module.exports = { notFollowingBack }; // also loaded as a plain script on phones
