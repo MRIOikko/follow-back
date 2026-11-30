@@ -24,4 +24,4 @@ npm test       # unit tests
 npm run dist   # build installer for the current OS
 ```
 
-Push a `v*` tag to build the Windows installer and Mac .dmg in GitHub Actions and publish them to a release.
+Every push to `main` builds the Windows installer and Mac .dmg in GitHub Actions and publishes them to the release for the version in `package.json`. Bump the version for a new release.
