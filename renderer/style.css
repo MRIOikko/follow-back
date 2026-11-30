@@ -45,8 +45,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .link { background: none; color: var(--text-2); padding: 0; font-family: inherit; font-size: inherit; }
 .link:hover { color: var(--text); }
 
-.bar { height: 4px; border-radius: 4px; background: var(--raised); overflow: hidden; }
-.fill { height: 100%; background: var(--accent); transition: transform 300ms var(--ease); transform-origin: left; width: 100%; transform: scaleX(0); }
 #progress-text { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 40px; }
