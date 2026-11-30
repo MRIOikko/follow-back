@@ -1,0 +1,46 @@
+{
+  "name": "follow-back",
+  "version": "1.0.0",
+  "description": "See who doesn't follow you back on Instagram",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --publish never"
+  },
+  "author": "MRIOikko",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.0.12"
+  },
+  "productName": "Follow Back",
+  "build": {
+    "appId": "com.mrioikko.followback",
+    "productName": "Follow Back",
+    "files": [
+      "main.js",
+      "preload.js",
+      "diff.js",
+      "renderer/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities"
+    }
+  },
+  "repository": "github:MRIOikko/follow-back"
+}
