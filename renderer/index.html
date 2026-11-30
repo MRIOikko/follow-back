@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+<title>Follow Back</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <span class="logo">Follow Back</span>
+    <span class="account" id="account" hidden>
+      <span id="handle"></span>
+      <button class="link" id="sign-out">Sign out</button>
+    </span>
+  </header>
+
+  <section id="view-connect" hidden>
+    <h1>See who doesn't follow you back on Instagram</h1>
+    <p class="sub">Sign in on Instagram's own page. The app compares your followers and following on this computer.</p>
+    <button class="primary" id="connect">Connect Instagram</button>
+  </section>
+
+  <section id="view-ready" hidden>
+    <h1>Ready to scan</h1>
+    <p class="sub">Reading your lists takes about a second per 50 accounts, paced to stay under Instagram's limits.</p>
+    <button class="primary" id="scan">Scan</button>
+  </section>
+
+  <section id="view-scanning" hidden>
+    <h1>Scanning</h1>
+    <p class="sub" id="progress-text">Starting</p>
+    <div class="bar"><div class="fill" id="progress-fill"></div></div>
+  </section>
+
+  <section id="view-results" hidden>
+    <div class="stats">
+      <div class="stat"><span class="label">Followers</span><span class="num" id="n-followers"></span></div>
+      <div class="stat"><span class="label">Following</span><span class="num" id="n-following"></span></div>
+      <div class="stat key"><span class="label">Don't follow back</span><span class="num" id="n-missing"></span></div>
+    </div>
+    <div class="list-head">
+      <span class="label">Accounts you follow that don't follow you</span>
+      <button class="secondary" id="rescan">Scan again</button>
+    </div>
+    <ul id="list"></ul>
+    <p class="empty" id="empty" hidden>Everyone you follow follows you back</p>
+  </section>
+
+  <p class="error" id="error" hidden></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
