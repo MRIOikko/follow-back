@@ -28,12 +28,9 @@ async function guard(fn, fallbackView) {
   }
 }
 
-window.api.onProgress(({ kind, done, total }) => {
-  const step = kind === 'following' ? 'Reading following' : 'Reading followers';
-  $('progress-text').textContent = `${step} · ${fmt(done)} of ${fmt(total)}`;
-  const share = total ? Math.min(done / total, 1) : 0;
-  const overall = kind === 'following' ? share / 2 : 0.5 + share / 2;
-  $('progress-fill').style.transform = `scaleX(${overall})`;
+window.api.onProgress(({ kind, done }) => {
+  const step = kind === 'following' ? 'Step 1 of 2 · reading following' : 'Step 2 of 2 · reading followers';
+  $('progress-text').textContent = `${step} · ${fmt(done)}`;
 });
 
 function render({ followers, following, list }) {
@@ -55,7 +52,6 @@ function render({ followers, following, list }) {
 
 async function scan() {
   $('progress-text').textContent = 'Starting';
-  $('progress-fill').style.transform = 'scaleX(0)';
   show('scanning');
   await guard(async () => render(await window.api.scan()), 'ready');
 }

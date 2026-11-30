@@ -30,20 +30,21 @@ async function igGet(pathAndQuery) {
 async function me() {
   const id = await cookie('ds_user_id');
   if (!id || !(await cookie('sessionid'))) return null;
-  const { user } = await igGet(`/api/v1/users/${id}/info/`);
-  return { id, username: user.username, followers: user.follower_count, following: user.following_count };
+  // /users/{id}/info/ is rate limited for web sessions (429), so read the username from the profile edit form.
+  const { form_data: form } = await igGet('/api/v1/accounts/edit/web_form_data/');
+  return { id, username: form.username };
 }
 
 const pause = () => new Promise((r) => setTimeout(r, 1000 + Math.random() * 1000));
 
-async function fetchList(id, kind, total, onProgress) {
+async function fetchList(id, kind, onProgress) {
   const users = [];
   let maxId = '';
   do {
     const q = `?count=${PAGE_SIZE}${maxId ? `&max_id=${encodeURIComponent(maxId)}` : ''}`;
     const page = await igGet(`/api/v1/friendships/${id}/${kind}/${q}`);
     users.push(...page.users.map((u) => ({ pk: String(u.pk), username: u.username, fullName: u.full_name })));
-    onProgress({ kind, done: users.length, total });
+    onProgress({ kind, done: users.length });
     maxId = page.next_max_id;
     if (maxId) await pause();
   } while (maxId);
@@ -81,8 +82,8 @@ ipcMain.handle('scan', async (e) => {
   const account = await me();
   if (!account) throw new Error('Not connected');
   const progress = (p) => e.sender.send('progress', p);
-  const following = await fetchList(account.id, 'following', account.following, progress);
-  const followers = await fetchList(account.id, 'followers', account.followers, progress);
+  const following = await fetchList(account.id, 'following', progress);
+  const followers = await fetchList(account.id, 'followers', progress);
   return { followers: followers.length, following: following.length, list: notFollowingBack(followers, following) };
 });
 ipcMain.handle('open-profile', (_e, username) => {
